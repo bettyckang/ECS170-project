@@ -5,6 +5,7 @@ This project currently implements:
 - **Stage 2:** a multi-layer perceptron (MLP) using PyTorch to classify handwritten digits from grayscale images.
 - **Stage 3:** convolutional neural networks (CNNs) using PyTorch to classify images from three datasets: handwritten digits (MNIST), human faces (ORL), and colored objects (CIFAR-10).
 - **Stage 4:** recurrent neural networks (RNN, LSTM, and GRU) using PyTorch for two text tasks: classifying IMDb movie reviews as positive or negative, and generating the rest of a joke from its first three words.
+- **Stage 5:** a graph convolutional network (GCN) using PyTorch to classify research papers into topics in three citation networks (Cora, Citeseer, and Pubmed), using each paper's words and the papers it cites or is cited by.
 
 ## Repository Structure
 
@@ -30,17 +31,25 @@ ECS170-project/
 │   │   ├── Setting_Train_Test_Given.py     # Manages training and testing
 │   │   ├── Result_Saver.py                 # Saves model predictions
 │   │   └── Result_Loader.py                # Loads saved predictions
-│   └── stage_4_code/
-│       ├── Text_Utils.py                   # Cleans text, builds vocabularies, loads GloVe
-│       ├── Dataset_Loader_Classification.py # Loads the movie reviews
-│       ├── Dataset_Loader_Generation.py    # Loads the jokes
-│       ├── Method_RNN_Classification.py    # RNN / LSTM / GRU review classifier
-│       ├── Method_RNN_Generation.py        # RNN / LSTM / GRU joke generator
-│       ├── Evaluate_Metrics.py             # Evaluates review predictions
-│       ├── Evaluate_Generation.py          # Compares generated jokes with training jokes
+│   ├── stage_4_code/
+│   │   ├── Text_Utils.py                   # Cleans text, builds vocabularies, loads GloVe
+│   │   ├── Dataset_Loader_Classification.py # Loads the movie reviews
+│   │   ├── Dataset_Loader_Generation.py    # Loads the jokes
+│   │   ├── Method_RNN_Classification.py    # RNN / LSTM / GRU review classifier
+│   │   ├── Method_RNN_Generation.py        # RNN / LSTM / GRU joke generator
+│   │   ├── Evaluate_Metrics.py             # Evaluates review predictions
+│   │   ├── Evaluate_Generation.py          # Compares generated jokes with training jokes
+│   │   ├── Plot_Learning_Curve.py          # Generates training visualizations
+│   │   ├── Setting_Train_Test_Given.py     # Manages training and testing (reviews)
+│   │   ├── Setting_Train_Only.py           # Manages training and generating (jokes)
+│   │   └── Result_Saver.py                 # Saves model predictions
+│   └── stage_5_code/
+│       ├── Dataset_Loader_Node_Classification.py # Loads a citation network, builds the graph
+│       ├── Method_GCN.py                   # Graph convolution layer and the GCN
+│       ├── Setting_Random_Split.py         # Draws a random train / validation / test split
+│       ├── Run_Random_Splits.py            # Trains on 10 random splits, averages the scores
+│       ├── Evaluate_Metrics.py             # Evaluates model predictions
 │       ├── Plot_Learning_Curve.py          # Generates training visualizations
-│       ├── Setting_Train_Test_Given.py     # Manages training and testing (reviews)
-│       ├── Setting_Train_Only.py           # Manages training and generating (jokes)
 │       └── Result_Saver.py                 # Saves model predictions
 ├── script/
 │   ├── stage_2_script/
@@ -51,12 +60,16 @@ ECS170-project/
 │   │   ├── script_cnn_orl.py               # Runs the ORL model
 │   │   ├── script_cnn_cifar.py             # Runs the CIFAR-10 model
 │   │   └── script_cnn_experiments.py       # Runs model configuration experiments
-│   └── stage_4_script/
-│       ├── script_rnn_classification.py    # Runs the review classifiers
-│       ├── script_rnn_generation.py        # Runs the joke generators
-│       ├── script_rnn_experiments.py       # Runs model configuration experiments
-│       ├── script_plot_convergence.py      # Draws the training loss figure
-│       └── script_generate_joke.py         # Writes jokes from your own start words
+│   ├── stage_4_script/
+│   │   ├── script_rnn_classification.py    # Runs the review classifiers
+│   │   ├── script_rnn_generation.py        # Runs the joke generators
+│   │   ├── script_rnn_experiments.py       # Runs model configuration experiments
+│   │   ├── script_plot_convergence.py      # Draws the training loss figure
+│   │   └── script_generate_joke.py         # Writes jokes from your own start words
+│   └── stage_5_script/
+│       ├── script_gcn.py                   # Runs the GCN on all three datasets
+│       ├── script_gcn_experiments.py       # Runs model configuration experiments
+│       └── script_plot_convergence.py      # Draws the loss figures
 ├── data/
 │   ├── stage_2_data/
 │   │   ├── train.csv                       # Training dataset
@@ -65,18 +78,24 @@ ECS170-project/
 │   │   ├── MNIST                           # Handwritten digits
 │   │   ├── ORL                             # Human faces
 │   │   └── CIFAR                           # Colored objects
-│   └── stage_4_data/
-│       ├── text_classification/            # Movie reviews (train/test, pos/neg)
-│       ├── text_generation/                # Jokes
-│       └── glove/                          # GloVe word vectors
+│   ├── stage_4_data/
+│   │   ├── text_classification/            # Movie reviews (train/test, pos/neg)
+│   │   ├── text_generation/                # Jokes
+│   │   └── glove/                          # GloVe word vectors
+│   └── stage_5_data/
+│       ├── cora/                           # node and link files
+│       ├── citeseer/                       # node and link files
+│       └── pubmed/                         # node and link files
 ├── figures/
 │   ├── stage_2_figures/                    # Figures used in the stage 2 report
 │   ├── stage_3_figures/                    # Figures used in the stage 3 report
-│   └── stage_4_figures/                    # Figures used in the stage 4 report
+│   ├── stage_4_figures/                    # Figures used in the stage 4 report
+│   └── stage_5_figures/                    # Figures used in the stage 5 report
 └── result/
     ├── stage_2_result/                     # Model outputs and generated plots
     ├── stage_3_result/                     # Model outputs and generated plots
-    └── stage_4_result/                     # Model outputs, generated jokes, and plots
+    ├── stage_4_result/                     # Model outputs, generated jokes, and plots
+    └── stage_5_result/                     # Model outputs, experiment results, and plots
 ```
 
 ## Stage 2 Files
@@ -183,6 +202,42 @@ Stores outputs generated during training and evaluation, including scores, learn
 
 Exact match is the % of three-word starts (823) where the generated joke is word for word a joke from the training data.
 
+## Stage 5 Files
+
+### `local_code/stage_5_code/`
+
+Contains the classes and functions used to build, train, and evaluate the stage 5 model.
+
+- **`Dataset_Loader_Node_Classification.py`** — Reads a dataset's node and link files, scales each paper's word features to sum to 1, treats citations as undirected links, and builds the normalized adjacency matrix Â = D^-1/2 (A + I) D^-1/2. Based on the instructor's loader; the changes are listed at the top of the file.
+- **`Method_GCN.py`** — Defines the graph convolution layer (H' = Â H W + b) and the GCN: two layers with 16 hidden units, ReLU, and dropout 0.5. Also contains the training loop, the Adam optimizer with L2 regularization on the first layer, and early stopping on the validation loss.
+- **`Setting_Random_Split.py`** — Draws a random split for one random seed, following the dataset ReadMe: 20 training papers per topic, a test set with the same number of papers from every topic, and 500 validation papers.
+- **`Run_Random_Splits.py`** — Trains one model setting on 10 random splits and averages the scores (mean and standard error).
+- **`Evaluate_Metrics.py`** — Computes accuracy, precision, recall, and F1 score (macro and weighted averages).
+- **`Plot_Learning_Curve.py`** — Generates loss and accuracy plots to visualize training progress.
+- **`Result_Saver.py`** — Saves model predictions and outputs.
+
+### `script/stage_5_script/`
+
+Contains the executable scripts used to run the stage 5 model.
+
+- **`script_gcn.py`** — Trains and tests the GCN on each dataset over 10 random splits.
+- **`script_gcn_experiments.py`** — Runs experiments with different numbers of layers, hidden units, dropout, L2 regularization, early stopping, adjacency matrix normalization, feature normalization, and no graph (MLP).
+- **`script_plot_convergence.py`** — Draws the loss figures used in the stage 5 report.
+
+### `result/stage_5_result/`
+
+Stores outputs generated during training and evaluation, including scores for every split, saved predictions, learning curves, training logs, and experiment summaries.
+
+### Stage 5 Results
+
+Mean ± standard error over 10 random splits.
+
+| Dataset | Training accuracy | Testing accuracy | Testing F1 (macro) | GCN paper (random splits) |
+| --- | --- | --- | --- | --- |
+| Cora (7 topics, 1,050 test papers) | 98.71% | 80.33 ± 0.52% | 80.32% | 80.1 ± 0.5% |
+| Citeseer (6 topics, 1,200 test papers) | 98.83% | 64.67 ± 0.56% | 63.42% | 67.9 ± 0.5% |
+| Pubmed (3 topics, 600 test papers) | 99.33% | 77.10 ± 0.81% | 77.00% | 78.9 ± 0.7% |
+
 ## Data
 
 The datasets are not included in this repository because of GitHub's file size limits (`data/stage_1_data` only has the toy dataset from stage 1). See the "How to Run" section below for where to place them.
@@ -201,7 +256,7 @@ The datasets are not included in this repository because of GitHub's file size l
 1. Install the required packages:
 
    ```bash
-   pip install torch numpy pandas scikit-learn matplotlib
+   pip install torch numpy pandas scipy scikit-learn matplotlib
    ```
 
 2. Download the datasets from the course project description and place them in the following locations:
@@ -214,6 +269,9 @@ The datasets are not included in this repository because of GitHub's file size l
    data/stage_3_data/CIFAR
    data/stage_4_data/text_classification/
    data/stage_4_data/text_generation/
+   data/stage_5_data/cora/
+   data/stage_5_data/citeseer/
+   data/stage_5_data/pubmed/
    ```
 
    Stage 4 also needs the GloVe word vectors. Download `glove.2024.wikigiga.100d.zip` (560 MB) from <https://nlp.stanford.edu/projects/glove/> and unzip it so the text file is at `data/stage_4_data/glove/glove.2024.wikigiga.100d.txt`. The first run saves the vectors it needs to a small cache file next to it, so later runs start faster.
@@ -263,12 +321,27 @@ The datasets are not included in this repository because of GitHub's file size l
 
    On an Apple M-series Mac, LSTMs train on the GPU (MPS), and the RNN and GRU train on the CPU because they ran faster there. The LSTM models take 2–8 minutes each; the CPU models take longer (the GRU generator took about 80 minutes). GPU training is not bit-for-bit repeatable, so reruns can differ from the reported numbers by a few tenths of a percent.
 
+   **Stage 5:**
+
+   ```bash
+   cd script/stage_5_script
+   PYTHONPATH=../.. python3 script_gcn.py                # about 2 minutes; or name some datasets: ... script_gcn.py cora
+   PYTHONPATH=../.. python3 script_gcn_experiments.py    # about 30 minutes
+   PYTHONPATH=../.. python3 script_plot_convergence.py   # after the first two scripts
+   ```
+
+   - **`script_gcn.py`** — Runs the GCN on each dataset over 10 random splits, calculates training and testing metrics, and generates learning curves.
+   - **`script_gcn_experiments.py`** — Runs the ablation experiments described in Section 3.7 of the stage 5 report. It reuses any results already saved in `result/stage_5_result/experiments/`, so delete those files to retrain everything.
+
+   The GCN trains on the CPU (or an NVIDIA GPU), since Apple's GPU (MPS) does not support the sparse matrix math it needs. CPU training gives exactly the same numbers on every rerun.
+
 4. Results are saved to:
 
    ```text
    result/stage_2_result/
    result/stage_3_result/
    result/stage_4_result/
+   result/stage_5_result/
    ```
 
    Outputs include model predictions, learning curves, loss curves, and ablation experiment summaries.
